@@ -14,23 +14,13 @@ bot = telebot.TeleBot(TOKEN, parse_mode=None)
 def start(message):
     if message.from_user.id != OWNER_ID:
         return  # Ignore for non-owners
-    bot.reply_to(message, "Hello, Shahriyor!Use /help for more.")
+    bot.reply_to("Hello, Shahriyor!Use /help for more.")
 
 @bot.message_handler(commands=['help'])
 def help_command(message):
     if message.from_user.id != OWNER_ID:
         return
     bot.reply_to(message, "Commands: /start (greeting), /help (this). Add more as needed.")
-
-# Fallback for all other messages
-@bot.message_handler(func=lambda message: True)
-def handle_all_messages(message):
-    if message.from_user.id == OWNER_ID:
-        # Owner: Respond with something useful (expand here for real logic)
-        bot.reply_to(message, f"You said: {message.text}")
-    else:
-        # Non-owner: Echo
-        bot.reply_to(message, message.text)
 
 @bot.message_handler(commands=['clear'])
 def clear_chat(message):
@@ -46,6 +36,8 @@ def clear_chat(message):
             deleted += 1
         except:
             pass  # message too old / no permission / already deleted
+    
+    bot.reply_to(message, f"Cleared {deleted} messages.")
 
 @bot.message_handler(commands=['screen'])
 def handle_screen(message):
@@ -59,11 +51,21 @@ def handle_screen(message):
         bot.send_photo(OWNER_ID, photo)
 
     os.remove(SCREENSHOT_PATH)
-        
 
-def main():
-    while True:
-        try:
-            bot.polling(skip_pending=True, interval=0, timeout=20)
-        except Exception:
-            time.sleep(5)
+
+# Fallback for all other messages
+@bot.message_handler(func=lambda message: True)
+def handle_all_messages(message):
+    if message.from_user.id == OWNER_ID:
+        # Owner: Respond with something useful (expand here for real logic)
+        bot.reply_to( f"Master said: {message.text}")
+    else:
+        # Non-owner: Echo
+        bot.reply_to(message.text)
+
+
+while True:
+    try:
+        bot.polling(skip_pending=True, interval=0, timeout=20)
+    except Exception:
+        time.sleep(5)
