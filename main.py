@@ -32,7 +32,7 @@ def handle_all_messages(message):
         # Non-owner: Echo
         bot.reply_to(message, message.text)
 
-@bot.message_handler(commands="clear")
+@bot.message_handler(commands=['clear'])
 def clear_chat(message):
     if message.from_user.id != OWNER_ID:
         return
@@ -49,7 +49,7 @@ def clear_chat(message):
 
 @bot.message_handler(commands=['screen'])
 def handle_screen(message):
-    if message.chat.id != OWNER_ID:
+    if message.from_user.id != OWNER_ID:
         return
 
     screenshot = pyautogui.screenshot()
@@ -64,6 +64,6 @@ def handle_screen(message):
 def main():
     while True:
         try:
-            bot.polling(none_stop=True, interval=0, timeout=20)
+            bot.polling(skip_pending=True, interval=0, timeout=20)
         except Exception:
             time.sleep(5)
